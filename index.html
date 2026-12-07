@@ -1,3 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Structures Projects 1–4</title>
+<style>
+:root{--bg:#f4f2f8;--ink:#241f3d;--card:#fff;--line:#d9d3e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111f;--ink:#ece8f8;--card:#1e1a2e;--line:#3a3358;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14111f;--ink:#ece8f8;--card:#1e1a2e;--line:#3a3358;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{flex:1 1 140px;text-align:center;padding:10px 12px;border-radius:10px;border:2px solid var(--c);color:var(--ink);background:var(--card);text-decoration:none;font-weight:700}
+nav a.on{background:var(--c);color:#fff}
+nav a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+iframe{display:none;width:100%;border:0;min-height:80vh}
+iframe.on{display:block}
+</style>
+</head>
+<body>
+<nav aria-label="Projects">
+  <a href="#p1" style="--c:#9b79d9">Project 1 · Array</a>
+  <a href="#p2" style="--c:#4a4ab0">Project 2 · Linked List</a>
+  <a href="#p3" style="--c:#7052b8">Project 3 · Stack</a>
+  <a href="#p4" style="--c:#0f6b66">Project 4 · Queue</a>
+</nav>
+<div id="stage"></div>
+
+<template id="t1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 1 — Array: Quiz Scores in a Grade Book</title>
+<style>
+:root{
+  --bg:#f6f1fd; --card:#ffffff; --lav:#e9dcfb; --lilac:#d4bff5; --violet:#9b79d9; --deep:#5b3f99; --ink:#32265a; --soft:#7c6ba6;
+  --mint:#d7f3e6; --mintink:#25694b; --rose:#fde0ea; --roseink:#a3304f; --sun:#fff1c9; --sunink:#8a6410;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;margin:0 0 4px;color:var(--deep)}
+h2{font-family:Georgia,serif;font-size:1.3rem;margin:0 0 10px;color:var(--deep)}
+.sub{color:var(--soft);margin:0 0 20px}
+.sentence{background:var(--lav);border-radius:18px;padding:16px 20px;font-size:1.02rem}
+.sentence b{background:#fff;border-radius:8px;padding:1px 8px;color:var(--deep)}
+.panel{background:var(--card);border:2px solid var(--lav);border-radius:20px;padding:20px;margin-top:20px}
+.scroll{overflow-x:auto;padding:8px 2px 4px}
+.arr{display:flex;gap:0;min-width:max-content;margin:0 auto}
+.cell{width:86px;text-align:center;position:relative}
+.idx{font-size:.8rem;color:var(--soft);margin-bottom:4px}
+.idx b{display:inline-block;background:var(--lilac);color:var(--deep);border-radius:999px;padding:1px 10px;font-size:.85rem}
+.val{height:70px;border:2.5px solid var(--violet);margin-left:-2.5px;background:var(--lav);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:var(--deep);transition:background .2s,transform .2s}
+.cell:first-child .val{margin-left:0;border-radius:14px 0 0 14px}
+.cell:last-child .val{border-radius:0 14px 14px 0}
+.val.empty{background:repeating-linear-gradient(45deg,#faf7ff,#faf7ff 8px,#f1eafc 8px,#f1eafc 16px);color:#c1b2e2;font-size:.9rem;font-weight:400}
+.val.hit{background:var(--sun);transform:translateY(-6px);border-color:#e0b43f}
+.val.trav{background:var(--mint);border-color:#5fb68e}
+.val.bad{background:var(--rose);border-color:#e07a99}
+.addr{font-size:.72rem;color:var(--soft);margin-top:4px}
+.ptr{height:22px;font-size:.78rem;font-weight:700;color:var(--sunink);margin-top:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--soft);margin-top:10px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.box{background:#faf7ff;border-radius:16px;padding:14px 16px;border:1.5px solid var(--lav)}
+.box h3{margin:0 0 8px;font-size:1rem;color:var(--deep)}
+input,select{font:inherit;padding:7px 10px;border:2px solid var(--lilac);border-radius:10px;background:#fff;color:var(--ink);width:78px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--violet);color:#fff;font-weight:600;margin:3px 3px 3px 0}
+button:hover{background:var(--deep)}
+button.alt{background:var(--lav);color:var(--deep)}
+button.alt:hover{background:var(--lilac)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.msg{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--lav);font-size:.95rem;min-height:44px}
+.msg.warn{background:var(--rose);color:var(--roseink)}
+.msg.ok{background:var(--mint);color:var(--mintink)}
+.status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--lav);border-radius:999px;padding:4px 14px;font-size:.88rem;color:var(--deep)}
+code{background:var(--lav);border-radius:6px;padding:1px 6px;font-size:.9rem}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+td,th{border:1.5px solid var(--lilac);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--lav);color:var(--deep);width:34%}
+td[contenteditable]{background:#fffdff;min-height:36px}
+td[contenteditable]:focus{outline:3px solid var(--violet);background:#fff}
+.hint{font-size:.85rem;color:var(--soft)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.val{transition:none}}
+@media print{button,.controls{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Project 1 — Array: Organizing Data Using Arrays</h1>
+<p class="sub">A grade book that keeps quiz scores in numbered boxes.</p>
+
+<div class="sentence">
+My real-world system is a <b>Student Grade Management</b> grade book. It uses an <b>ARRAY</b> to store
+<b>one student’s quiz scores, in the order the quizzes were taken</b>. The sample items are
+<b>88, 92, 79, 95, 84, 90</b>.
+</div>
+
+<section class="panel" aria-label="Array visual">
+  <h2>Final visual: the array <code>scores[8]</code></h2>
+  <div class="status">
+    <span class="chip">Capacity: <b id="cap">8</b></span>
+    <span class="chip">Items stored: <b id="size">6</b></span>
+    <span class="chip">Free slots: <b id="free">2</b></span>
+    <span class="chip">Index starts at <b>0</b>, last index is <b>capacity − 1</b></span>
+  </div>
+  <div class="scroll"><div class="arr" id="arr"></div></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--lilac)"></i>Index number (position)</span>
+    <span><i class="dot" style="background:var(--lav);border:1px solid var(--violet)"></i>Value (quiz score)</span>
+    <span><i class="dot" style="background:var(--sun)"></i>Accessed item</span>
+    <span><i class="dot" style="background:var(--mint)"></i>Being traversed</span>
+    <span><i class="dot" style="background:var(--rose)"></i>Error / full</span>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite">Try the buttons below. Each one shows what happens inside the array.</div>
+
+  <div class="grid controls">
+    <div class="box">
+      <h3>1. Access one item by its index</h3>
+      <p class="hint">Direct access: the computer jumps straight to the box, with no searching.</p>
+      <label>Index <input type="number" id="accIdx" value="3" min="0" max="7"></label>
+      <button onclick="access()">Get scores[index]</button>
+    </div>
+    <div class="box">
+      <h3>2. Traverse the array</h3>
+      <p class="hint">Visit every stored item once, from index 0 to the last item. Here it adds them to find the average.</p>
+      <button onclick="traverse()">Traverse and total</button>
+    </div>
+    <div class="box">
+      <h3>3. Add a new score (insert)</h3>
+      <p class="hint">Add at the end, or at a chosen index so later items shift right.</p>
+      <label>Value <input type="number" id="insVal" value="97" min="0" max="100"></label>
+      <label>Index <input type="number" id="insIdx" value="2" min="0" max="7"></label><br>
+      <button onclick="addEnd()">Add at end</button>
+      <button class="alt" onclick="insertAt()">Insert at index</button>
+    </div>
+    <div class="box">
+      <h3>4. Update, delete, search</h3>
+      <p class="hint">Update replaces one value. Delete shifts later items left. Search checks one by one.</p>
+      <label>Index <input type="number" id="opIdx" value="1" min="0" max="7"></label>
+      <label>Value <input type="number" id="opVal" value="100" min="0" max="100"></label><br>
+      <button onclick="updateAt()">Update</button>
+      <button class="alt" onclick="deleteAt()">Delete</button>
+      <button class="alt" onclick="searchVal()">Search value</button>
+    </div>
+  </div>
+  <p><button class="alt" onclick="resetArr()">Reset sample data</button>
+  <button class="alt" onclick="fillArr()">Fill the array to its limit</button></p>
+</section>
+
+<section class="panel">
+  <h2>How the array works</h2>
+  <div class="grid">
+    <div class="box"><h3>Access by index</h3>
+      <p><code>scores[3]</code> returns <b>95</b>. The index is the item’s position, counting from 0. Because every box is the same size, the address is <code>start + index × box size</code>, so reading any item takes the same short time.</p></div>
+    <div class="box"><h3>Traversal</h3>
+      <p>Start at index 0 and move one box at a time until the last stored item:<br>
+      <code>for i = 0 to size − 1: use scores[i]</code><br>Use it to total, print, or find the highest score.</p></div>
+    <div class="box"><h3>Operations</h3>
+      <p><b>Access</b> (read scores[i]), <b>Traverse</b> (visit all), <b>Insert</b> (add), <b>Update</b> (change), <b>Delete</b> (remove and shift), <b>Search</b> (find a value), <b>Sort</b> (order the scores).</p></div>
+    <div class="box"><h3>When the array is full</h3>
+      <p>A basic array has a fixed size. With 8 of 8 boxes used, there is no index 8, so a new score is rejected (overflow). To keep going, create a bigger array (for example capacity 16), copy the old items over, then add the new one.</p></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Explanation</h2>
+  <p class="hint">Click a cell on the right to type. Your entries stay on this page only until you close it, so print or screenshot when done.</p>
+  <table>
+    <tr><th>Surnames, Name</th><td contenteditable="true" aria-label="Surnames and name"></td></tr>
+    <tr><th>Course and section</th><td contenteditable="true"></td></tr>
+    <tr><th>Teacher</th><td contenteditable="true"></td></tr>
+    <tr><th>Date submitted</th><td contenteditable="true"></td></tr>
+    <tr><th>AI tool used</th><td contenteditable="true"></td></tr>
+  </table>
+  <table style="margin-top:16px">
+    <tr><th>Real-world system</th><td contenteditable="true">Student Grade Management (a grade book of quiz scores)</td></tr>
+    <tr><th>Sample items (at least four)</th><td contenteditable="true">88, 92, 79, 95, 84, 90</td></tr>
+    <tr><th>First AI prompt</th><td contenteditable="true"></td></tr>
+    <tr><th>Follow-up prompts</th><td contenteditable="true"></td></tr>
+  </table>
+  <table style="margin-top:16px">
+    <tr><th>Question</th><th style="width:66%">Your answer</th></tr>
+    <tr><td>What data is being stored?</td><td contenteditable="true">One student’s quiz scores, as whole numbers from 0 to 100, in the order quizzes were taken (quiz 1 at index 0).</td></tr>
+    <tr><td>Why is an array appropriate?</td><td contenteditable="true">The scores are the same type, follow a clear order, and the number of quizzes in a term is known in advance. An array stores them side by side and lets me read any score instantly by its index.</td></tr>
+    <tr><td>How is the data accessed?</td><td contenteditable="true">By index. scores[3] gives the fourth quiz score, 95, without checking the other boxes.</td></tr>
+    <tr><td>How is the data traversed?</td><td contenteditable="true">A loop from index 0 to size − 1 visits each score once, for example to compute the total and the average.</td></tr>
+    <tr><td>What happens when the array reaches its limit?</td><td contenteditable="true">With all 8 boxes used, adding a 9th score fails (overflow). The fix is to make a larger array, copy the scores, and then add the new one.</td></tr>
+    <tr><td>What operations can be performed?</td><td contenteditable="true">Access, traverse, insert, update, delete, search, and sort.</td></tr>
+  </table>
+  <table style="margin-top:16px">
+    <tr><th>What I checked or corrected</th><td contenteditable="true">Write one or two sentences here.</td></tr>
+  </table>
+  <p class="hint">Data Structure Project Documentation</p>
+</section>
+</div>
+
+<script>
+const CAP = 8, SAMPLE = [88,92,79,95,84,90];
+let a = SAMPLE.slice();
+let busy = false;
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function render(cls = {}, ptr = -1){
+  $('arr').innerHTML = Array.from({length: CAP}, (_, i) => {
+    const has = i < a.length;
+    return `<div class="cell">
+      <div class="idx">index <b>${i}</b></div>
+      <div class="val ${has ? '' : 'empty'} ${cls[i] || ''}">${has ? a[i] : 'empty'}</div>
+      <div class="addr">${has ? 'scores[' + i + ']' : 'free'}</div>
+      <div class="ptr">${i === ptr ? '▲ here' : ''}</div></div>`;
+  }).join('');
+  $('size').textContent = a.length;
+  $('free').textContent = CAP - a.length;
+}
+function say(t, kind = ''){ const m = $('msg'); m.textContent = t; m.className = 'msg ' + kind; }
+function num(id){ return parseInt($(id).value, 10); }
+function validIdx(i, max){ return Number.isInteger(i) && i >= 0 && i <= max; }
+function validVal(v){ return Number.isInteger(v) && v >= 0 && v <= 100; }
+function flashFull(){ render(Object.fromEntries(a.map((_, i) => [i, 'bad']))); $('arr').classList.remove('shake'); void $('arr').offsetWidth; $('arr').classList.add('shake'); }
+
+function access(){
+  const i = num('accIdx');
+  if(!validIdx(i, CAP - 1)) return say(`Index must be 0 to ${CAP - 1}.`, 'warn');
+  if(i >= a.length){ render({[i]:'bad'}, i); return say(`scores[${i}] is an empty box. Nothing has been stored there yet.`, 'warn'); }
+  render({[i]:'hit'}, i);
+  say(`scores[${i}] = ${a[i]}. The computer went straight to index ${i} without looking at the other boxes.`, 'ok');
+}
+async function traverse(){
+  if(busy) return; busy = true;
+  let sum = 0;
+  for(let i = 0; i < a.length; i++){
+    sum += a[i];
+    render({[i]:'trav'}, i);
+    say(`i = ${i}: read ${a[i]}, running total = ${sum}`);
+    await sleep(650);
+  }
+  render();
+  say(`Traversal finished: total = ${sum}, average = ${a.length ? (sum / a.length).toFixed(1) : 0}.`, 'ok');
+  busy = false;
+}
+function addEnd(){
+  const v = num('insVal');
+  if(!validVal(v)) return say('Enter a score from 0 to 100.', 'warn');
+  if(a.length >= CAP){ flashFull(); return say(`Array full: all ${CAP} boxes are used and there is no index ${CAP}. This is an overflow, so ${v} was not added. Copy to a bigger array to continue.`, 'warn'); }
+  a.push(v); render({[a.length-1]:'hit'});
+  say(`Added ${v} at index ${a.length - 1}, the first free box.`, 'ok');
+}
+function insertAt(){
+  const v = num('insVal'), i = num('insIdx');
+  if(!validVal(v)) return say('Enter a score from 0 to 100.', 'warn');
+  if(a.length >= CAP){ flashFull(); return say(`Array full: no free box to shift items into, so ${v} was not inserted.`, 'warn'); }
+  if(!validIdx(i, a.length)) return say(`Insert index must be 0 to ${a.length}.`, 'warn');
+  a.splice(i, 0, v); render({[i]:'hit'});
+  say(`Inserted ${v} at index ${i}. Items from index ${i + 1} onward each shifted one box right.`, 'ok');
+}
+function updateAt(){
+  const i = num('opIdx'), v = num('opVal');
+  if(!validIdx(i, a.length - 1)) return say(`Pick an index with a stored value (0 to ${a.length - 1}).`, 'warn');
+  if(!validVal(v)) return say('Enter a score from 0 to 100.', 'warn');
+  const old = a[i]; a[i] = v; render({[i]:'hit'});
+  say(`Updated scores[${i}] from ${old} to ${v}. No other box changed.`, 'ok');
+}
+function deleteAt(){
+  const i = num('opIdx');
+  if(!validIdx(i, a.length - 1)) return say(`Pick an index with a stored value (0 to ${a.length - 1}).`, 'warn');
+  const old = a.splice(i, 1)[0]; render();
+  say(`Deleted ${old} from index ${i}. Later items shifted one box left to close the gap.`, 'ok');
+}
+async function searchVal(){
+  if(busy) return; busy = true;
+  const v = num('opVal');
+  if(!validVal(v)){ busy = false; return say('Enter a score from 0 to 100.', 'warn'); }
+  for(let i = 0; i < a.length; i++){
+    render({[i]:'trav'}, i); say(`Checking index ${i}: ${a[i]} vs ${v}`);
+    await sleep(450);
+    if(a[i] === v){ render({[i]:'hit'}, i); say(`Found ${v} at index ${i} after ${i + 1} check(s).`, 'ok'); busy = false; return; }
+  }
+  render(); say(`${v} is not in the array. All ${a.length} items were checked.`, 'warn'); busy = false;
+}
+function resetArr(){ a = SAMPLE.slice(); render(); say('Reset to the six sample scores.'); }
+function fillArr(){ while(a.length < CAP) a.push(70 + Math.floor(Math.random() * 30)); render(); say(`All ${CAP} boxes are used. Now try “Add at end” to see what happens at the limit.`); }
+render();
+</script>
+</body>
+</html>
+</template>
+
+<template id="t2">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 2 — Linked List: Music Playlist</title>
+<style>
+:root{--bg:#f3f3ff;--peri:#ccccff;--mid:#9a9af0;--deep:#4a4ab0;--ink:#25255a;--paper:#fff;--line:#d6d6f7;--acc:#e0578a;--soft:#e8e8ff}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+header{background:var(--peri);border-bottom:6px solid var(--deep);padding:40px 20px 32px}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font:700 clamp(1.7rem,5vw,3rem)/1.12 Georgia,serif;margin:0 0 8px;color:var(--deep)}
+.sub{margin:0;font-size:1.1rem;font-style:italic}
+main{padding:24px 16px 56px}
+section{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px;margin:0 0 24px}
+h2{font:700 1.4rem/1.2 Georgia,serif;margin:0 0 12px;color:var(--deep)}
+h3{font:700 1.08rem/1.3 Georgia,serif;margin:20px 0 8px}
+.fill{background:var(--soft);border-left:6px solid var(--mid);padding:14px 18px;border-radius:0 10px 10px 0;margin:0}
+.fill b{color:var(--deep);border-bottom:2px solid var(--mid)}
+.tag{display:inline-block;font:700 .85rem system-ui,sans-serif;background:var(--deep);color:#fff;border-radius:6px;padding:2px 10px;margin:6px 0}
+.tag.after{background:var(--acc)}
+.pair{display:grid;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font:.9rem system-ui,sans-serif;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+ol{margin:8px 0 0;padding-left:22px}
+.note{font-size:.95rem;font-style:italic;margin:6px 0 0}
+
+/* linked list diagram */
+.list{display:flex;align-items:flex-start;flex-wrap:wrap;row-gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 10px;min-height:120px}
+.item{display:flex;flex-direction:column}
+.tags{height:26px;display:flex;gap:6px;align-items:center}
+.head{font:700 .8rem system-ui,sans-serif;background:var(--deep);color:#fff;border-radius:6px;padding:2px 9px}
+.cap{font:700 .75rem system-ui,sans-serif;color:var(--acc)}
+.node{display:flex;width:178px;height:58px;border:2.5px solid var(--deep);border-radius:9px;overflow:hidden;background:var(--peri);padding:0;font:inherit;color:inherit;text-align:center}
+button.node{cursor:pointer}
+button.node:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.data{flex:1;display:flex;align-items:center;justify-content:center;padding:0 6px;font-weight:700;font-size:.95rem;line-height:1.15}
+.ptr{width:44px;background:var(--mid);border-left:2.5px solid var(--deep);display:flex;align-items:center;justify-content:center}
+.ptr i{width:11px;height:11px;border-radius:50%;background:var(--deep)}
+.node.hot{border-color:var(--acc);box-shadow:0 0 0 3px #f6c3d6;animation:pop .35s ease-out}
+.node.hot .ptr{border-left-color:var(--acc)}
+.node.del{border-style:dashed;border-color:var(--acc);opacity:.8}
+.node.cur{background:var(--deep);color:#fff;transform:translateY(-3px)}
+.node.cur .ptr{background:var(--acc)}
+.node.sel{box-shadow:0 0 0 3px var(--deep)}
+.lbl{display:flex;width:178px;font:.75rem system-ui,sans-serif;font-style:italic}
+.lbl span:first-child{flex:1;text-align:center}.lbl span:last-child{width:44px;text-align:center}
+.arr{margin-top:40px;width:44px;height:30px;text-align:center}
+.arr::before{content:"\2192";font:700 30px/30px system-ui,sans-serif;color:var(--deep)}
+.arr.hot::before{color:var(--acc)}
+.nullbox{width:92px;height:58px;display:flex;align-items:center;justify-content:center;border:2.5px dashed var(--mid);border-radius:9px;font:700 .85rem system-ui,sans-serif;text-align:center}
+@keyframes pop{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.node.hot{animation:none}}
+
+/* playground */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.controls input{flex:1 1 200px;font:1rem system-ui,sans-serif;padding:10px 12px;border:2px solid var(--mid);border-radius:8px;min-width:0}
+.controls input:focus{outline:3px solid var(--peri);border-color:var(--deep)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.btns button{font:600 .92rem system-ui,sans-serif;padding:10px 14px;border-radius:8px;border:2px solid var(--deep);background:var(--peri);color:var(--ink);cursor:pointer}
+.btns button:hover:not(:disabled){background:var(--mid)}
+.btns button.pri{background:var(--deep);color:#fff}
+.btns button.dng{border-color:var(--acc)}
+.btns button:disabled{opacity:.45;cursor:not-allowed}
+.btns button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.chain{font:600 .95rem system-ui,sans-serif;background:var(--soft);border-radius:8px;padding:10px 12px;margin:12px 0 0;overflow-wrap:anywhere}
+#msg{font:.95rem system-ui,sans-serif;margin:12px 0 0;padding:10px 12px;border-left:5px solid var(--acc);background:#fff4f8;border-radius:0 8px 8px 0;min-height:44px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:.98rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--peri);width:32%}
+td{background:#fcfcff}
+code{background:var(--soft);padding:1px 6px;border-radius:4px;font-size:.92em}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding:16px}
+  .list{flex-direction:column;flex-wrap:nowrap;align-items:flex-start}
+  .item{flex-direction:row;align-items:center;gap:10px}
+  .tags{order:2;height:auto}
+  .node{width:min(250px,64vw)}
+  .lbl{display:none}
+  .arr{margin:0 0 0 calc(min(250px,64vw)/2 - 22px);height:30px}
+  .arr::before{content:"\2193"}
+  .nullbox{width:min(250px,64vw)}
+  table,tbody,tr,th,td{display:block;width:100%}
+  th{border-bottom:0}
+  td{border-top:0;margin-bottom:6px}
+  .btns button{flex:1 1 44%}
+}
+@media print{body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Connected Data: The Linked List in Real Life</h1>
+  <p class="sub">Project 2 — Linked List · A music playlist where every song points to the next one</p>
+</div></header>
+
+<main class="wrap">
+
+<section>
+  <h2>My system</h2>
+  <p class="fill">My real-world system is a <b>music playlist</b>. It uses a <b>linked list</b> to store <b>songs in play order</b>. The sample items are <b>Sunrise Drive, Blue Harbor, Paper Moon, and Night Bus</b>.</p>
+</section>
+
+<section>
+  <h2>Final visual</h2>
+  <h3>The playlist as a linked list</h3>
+  <div class="list" id="base" role="img" aria-label="Linked list of four songs from Head to NULL"></div>
+  <div class="legend">
+    <span><i style="background:var(--peri)"></i>Node = one song box</span>
+    <span><i style="background:var(--peri)"></i>Data = song title</span>
+    <span><i style="background:var(--mid)"></i>Pointer/Link = Next</span>
+    <span><i style="background:var(--deep)"></i>Head = first node</span>
+    <span><i style="background:var(--acc)"></i>Changed link</span>
+  </div>
+
+  <h3>Insertion: add “Golden Hour” after “Blue Harbor”</h3>
+  <div class="pair">
+    <div><span class="tag">Before</span><div class="list" id="ib"></div></div>
+    <div><span class="tag after">After</span><div class="list" id="ia"></div></div>
+  </div>
+  <ol>
+    <li>Create a new node holding “Golden Hour”.</li>
+    <li>Set the new node’s Next to Paper Moon (the old Next of Blue Harbor).</li>
+    <li>Set Blue Harbor’s Next to the new node. Nothing else moves.</li>
+  </ol>
+  <p class="note">Links before: Blue Harbor → Paper Moon. Links after: Blue Harbor → Golden Hour → Paper Moon.</p>
+
+  <h3>Deletion: remove “Paper Moon”</h3>
+  <div class="pair">
+    <div><span class="tag">Before</span><div class="list" id="db"></div></div>
+    <div><span class="tag after">After</span><div class="list" id="da"></div></div>
+  </div>
+  <ol>
+    <li>Walk from the Head to find the node just before Paper Moon (Golden Hour).</li>
+    <li>Set Golden Hour’s Next to Night Bus (Paper Moon’s Next).</li>
+    <li>Paper Moon is no longer reachable, so it is freed.</li>
+  </ol>
+  <p class="note">Links before: Golden Hour → Paper Moon → Night Bus. Links after: Golden Hour → Night Bus.</p>
+</section>
+
+<section>
+  <h2>Try it yourself</h2>
+  <p style="margin:0 0 12px">Type a song title, tap a node to select it, then use the buttons. The pink parts show which links changed.</p>
+  <div class="controls"><input id="title" type="text" maxlength="24" placeholder="Song title, e.g. Golden Hour" aria-label="Song title"></div>
+  <div class="btns">
+    <button class="pri" id="bHead">Insert at head</button>
+    <button class="pri" id="bAfter">Insert after selected</button>
+    <button class="pri" id="bTail">Insert at tail</button>
+    <button class="dng" id="bDel">Delete selected</button>
+    <button id="bTrav">Traverse</button>
+    <button id="bReset">Reset</button>
+  </div>
+  <div class="list" id="play" aria-label="Interactive playlist"></div>
+  <p class="chain" id="chain"></p>
+  <div id="msg" role="status" aria-live="polite">Select a song to insert after it or delete it.</div>
+</section>
+
+<section>
+  <h2>Explanation</h2>
+  <table>
+    <tr><th>Part to identify</th><td><b>In my system</b></td></tr>
+    <tr><th>Node</th><td>One song entry in the playlist, such as the box for “Blue Harbor”. Each node holds a song and a link.</td></tr>
+    <tr><th>Data</th><td>The song title stored inside the node (e.g., “Blue Harbor”).</td></tr>
+    <tr><th>Pointer/Link</th><td>The reference in each node that points to the next song, so the player knows what to play after this one.</td></tr>
+    <tr><th>Head</th><td>“Sunrise Drive”, the first song. Playback always starts here, and every other song is reached by following links from it.</td></tr>
+    <tr><th>Next</th><td>The song a node points to. Sunrise Drive’s Next is Blue Harbor. The last song, Night Bus, has Next = NULL, so the playlist ends.</td></tr>
+    <tr><th>Insertion</th><td>Adding “Golden Hour” after Blue Harbor: the new node’s Next is set to Paper Moon, then Blue Harbor’s Next is changed to the new node. Links before: Blue Harbor → Paper Moon. Links after: Blue Harbor → Golden Hour → Paper Moon. No other songs move.</td></tr>
+    <tr><th>Deletion</th><td>Removing “Paper Moon”: Golden Hour’s Next is changed to Night Bus, which skips the removed song. Links before: Golden Hour → Paper Moon → Night Bus. Links after: Golden Hour → Night Bus.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Documentation</h2>
+  <table>
+    <tr><th>Real-world system</th><td>Music playlist</td></tr>
+    <tr><th>Sample items (at least four)</th><td>Sunrise Drive, Blue Harbor, Paper Moon, Night Bus (inserted: Golden Hour)</td></tr>
+    <tr><th>First AI prompt</th><td>“Create a visual for this: My real-world system is a music playlist. It uses a LINKED LIST to store songs. The sample items are Sunrise Drive, Blue Harbor, Paper Moon, Night Bus. Label the Node, Data, Pointer/Link, Head and Next. Show one insertion and one deletion, with the links before and after each change.”</td></tr>
+    <tr><th>Follow-up prompts</th><td>“Make it a downloadable HTML file.” “Use a periwinkle color theme.” “Make it responsive and working.”</td></tr>
+  </table>
+  <h3>Parts in my system</h3>
+  <table>
+    <tr><th>Node</th><td>One song entry in the playlist (a box with the title and a link).</td></tr>
+    <tr><th>Data</th><td>The song title, such as “Blue Harbor”.</td></tr>
+    <tr><th>Pointer/Link</th><td>The arrow that tells the player which song comes next.</td></tr>
+    <tr><th>Head</th><td>The first song, “Sunrise Drive”; playback always starts here.</td></tr>
+    <tr><th>Next</th><td>The field in each node that points to the following song; the last one holds NULL.</td></tr>
+  </table>
+  <h3>What I checked or corrected</h3>
+  <p>I replaced the template’s array wording with linked list answers. I also checked if the linked list connections were correct, especially when inserting and deleting a song. I made sure that the Head still points to the first song, each node points to the correct next song, and the last node points to NULL. I also checked that only the necessary links change during insertion and deletion, while the other songs stay in their proper order.</p>
+</section>
+</main>
+
+<script>
+(function(){
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+  var $=function(id){return document.getElementById(id)};
+
+  // items: array of titles. o: {labels, hot:[], hotArr:[], del, cur, sel, tags:{i:text}, click}
+  function render(box,items,o){
+    o=o||{}; var hot=o.hot||[], ha=o.hotArr||[], clk=!!o.click, T=clk?'button':'div', h='';
+    if(!items.length){
+      box.innerHTML='<div class="item"><div class="tags"><span class="head">Head</span></div><div class="nullbox">NULL<br>(empty)</div></div>';
+      return;
+    }
+    items.forEach(function(t,i){
+      var c='node'+(hot.indexOf(i)>-1?' hot':'')+(o.del===i?' del':'')+(o.cur===i?' cur':'')+(o.sel===i?' sel':'');
+      var cap=o.tags&&o.tags[i];
+      h+='<div class="item"><div class="tags">'+(i===0?'<span class="head">Head</span>':'')+(cap?'<span class="cap">'+cap+'</span>':'')+'</div>'
+       +'<'+T+' class="'+c+'" data-i="'+i+'"'+(clk?' type="button" aria-pressed="'+(o.sel===i)+'"':'')+'><span class="data">'+esc(t)+'</span><span class="ptr"><i></i></span></'+T+'>'
+       +(o.labels&&i===0?'<div class="lbl"><span>Data</span><span>Next</span></div>':'')+'</div>'
+       +'<div class="arr'+(ha.indexOf(i)>-1?' hot':'')+'" aria-hidden="true"></div>';
+    });
+    h+='<div class="item"><div class="tags"></div><div class="nullbox">NULL</div></div>';
+    box.innerHTML=h;
+    if(clk) box.querySelectorAll('button.node').forEach(function(b){b.onclick=function(){o.click(+b.getAttribute('data-i'))}});
+  }
+
+  var S=["Sunrise Drive","Blue Harbor","Paper Moon","Night Bus"], G="Golden Hour";
+  render($('base'),S,{labels:true});
+  render($('ib'),S,{hotArr:[1]});
+  render($('ia'),[S[0],S[1],G,S[2],S[3]],{hot:[2],hotArr:[1,2],tags:{2:'NEW NODE'}});
+  render($('db'),[S[0],S[1],G,S[2],S[3]],{del:3,hotArr:[2],tags:{3:'TO DELETE'}});
+  render($('da'),[S[0],S[1],G,S[3]],{hotArr:[2]});
+
+  // working playground
+  var list=S.slice(), sel=-1, busy=false, hot=[], hotArr=[], tm=null;
+  var nm=function(i){return i<list.length&&i>=0?list[i]:'NULL'};
+  function say(t){$('msg').innerHTML=t}
+  function draw(cur){
+    render($('play'),list,{hot:hot,hotArr:hotArr,sel:sel,cur:cur,click:function(i){if(busy)return;sel=(sel===i?-1:i);hot=[];hotArr=[];draw();say(sel<0?'Nothing selected.':'Selected <b>'+esc(list[sel])+'</b>. Its Next is '+esc(nm(sel+1))+'.')}});
+    $('chain').textContent='Head → '+(list.length?list.join(' → ')+' → NULL':'NULL');
+    $('bAfter').disabled=busy||sel<0; $('bDel').disabled=busy||sel<0;
+    $('bHead').disabled=$('bTail').disabled=$('bReset').disabled=busy;
+    $('bTrav').disabled=busy||!list.length;
+  }
+  function title(){
+    var v=$('title').value.trim();
+    if(!v){say('Type a song title first, then choose where to insert it.');$('title').focus();return null}
+    $('title').value=''; return v;
+  }
+  $('bHead').onclick=function(){var v=title();if(!v)return;
+    var old=list[0]; list.unshift(v); sel=0; hot=[0]; hotArr=[0]; draw();
+    say('<b>Insert at head.</b> '+esc(v)+'.next = '+esc(old||'NULL')+'; Head now points to '+esc(v)+' (before: Head → '+esc(old||'NULL')+').');};
+  $('bTail').onclick=function(){var v=title();if(!v)return;
+    var last=list[list.length-1]; list.push(v); sel=list.length-1; hot=[sel]; hotArr=list.length>1?[sel-1,sel]:[];
+    draw(); say('<b>Insert at tail.</b> '+(last?esc(last)+'.next: NULL → '+esc(v)+'; ':'Head → '+esc(v)+'; ')+esc(v)+'.next = NULL.');};
+  $('bAfter').onclick=function(){if(sel<0)return;var v=title();if(!v)return;
+    var p=list[sel], nx=nm(sel+1); list.splice(sel+1,0,v); hot=[sel+1]; hotArr=[sel,sel+1]; sel=sel+1; draw();
+    say('<b>Insert after '+esc(p)+'.</b> Before: '+esc(p)+' → '+esc(nx)+'. After: '+esc(p)+' → '+esc(v)+' → '+esc(nx)+'.');};
+  $('bDel').onclick=function(){if(sel<0)return;
+    var i=sel, d=list[i], prev=i>0?list[i-1]:null, nx=nm(i+1);
+    list.splice(i,1); sel=-1; hot=[]; hotArr=prev?[i-1]:[]; draw();
+    say('<b>Delete '+esc(d)+'.</b> Before: '+(prev?esc(prev)+' → ':'Head → ')+esc(d)+' → '+esc(nx)+'. After: '+(prev?esc(prev)+' → ':'Head → ')+esc(nx)+'.');};
+  $('bReset').onclick=function(){list=S.slice();sel=-1;hot=[];hotArr=[];draw();say('Playlist reset to the four sample songs.')};
+  $('bTrav').onclick=function(){
+    busy=true; sel=-1; hot=[]; hotArr=[]; var i=0;
+    (function step(){
+      draw(i);
+      if(i<list.length-1){say('Visiting <b>'+esc(list[i])+'</b> → follow Next to '+esc(list[i+1])+'.');i++;tm=setTimeout(step,850);}
+      else{say('Visiting <b>'+esc(list[i])+'</b> → Next is NULL, so the end of the list is reached.');tm=setTimeout(function(){busy=false;draw();},900);}
+    })();
+  };
+  $('title').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();(sel>=0?$('bAfter'):$('bTail')).click();}});
+  draw();
+})();
+</script>
+</body>
+</html>
+</template>
+
+<template id="t3">
 <!doctype html>
 <html lang="en">
 <head>
@@ -18,3 +593,208 @@
 </main><script>
 (()=>{let items=['Red Plate','Blue Plate','Green Plate','Yellow Plate'];const max=5;const $=id=>document.getElementById(id);function render(){const s=$('stack');s.innerHTML='';if(!items.length){s.innerHTML='<div class="muted" style="margin:auto;text-align:center">Stack is empty</div>'}else items.forEach((v,i)=>{let d=document.createElement('div');d.className='plate'+(i===items.length-1?' top':'');d.textContent=(i===items.length-1?'▲ TOP · ':'')+v;s.appendChild(d)});$('count').textContent=items.length+' / '+max+' items';$('top').textContent=items.length?items.at(-1):'None — Empty Stack';$('push').disabled=items.length>=max;$('pop').disabled=!items.length;$('peek').disabled=!items.length}function msg(t,type='normal'){$('result').textContent=t;$('result').style.borderLeftColor=type==='error'?'#c64e59':type==='success'?'#26845d':'#7052b8'}$('push').onclick=()=>{let v=$('plateName').value.trim();if(items.length>=max)return msg('OVERFLOW! The stack is full. You cannot add another plate.','error');if(!v)return msg('Please enter a plate name.','error');items.push(v);render();msg('PUSH successful! '+v+' was added to the top.','success')};$('pop').onclick=()=>{if(!items.length)return msg('UNDERFLOW! The stack is empty. There is no plate to remove.','error');let v=items.pop();render();msg('POP successful! '+v+' was removed from the top.','success')};$('peek').onclick=()=>items.length?msg('PEEK: '+items.at(-1)+'. The top plate is viewed without removing it.','success'):msg('UNDERFLOW! There is no top element to view.','error');$('reset').onclick=()=>{items=['Red Plate','Blue Plate','Green Plate','Yellow Plate'];render();msg('Stack reset! Four original plates restored.')};$('fill').onclick=()=>{items=['Red Plate','Blue Plate','Green Plate','Yellow Plate','Purple Plate'];render();msg('Stack is now FULL (5/5). Try Push to demonstrate OVERFLOW.','success')};$('empty').onclick=()=>{items=[];render();msg('Stack is now EMPTY. Try Pop to demonstrate UNDERFLOW.','success')};render()})();
 </script></body></html>
+</template>
+
+<template id="t4">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 4 — Queue: Clinic Patient Registration</title>
+<style>
+:root{--bg:#eaf4f1;--card:#fff;--ink:#12302e;--muted:#4b6a67;--teal:#0f6b66;--teal2:#cfe8e3;--amber:#e8a33d;--rose:#c4455a;--line:#9cc5bf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1f1e;--card:#162b29;--ink:#e3f1ee;--muted:#9fbdb8;--teal:#4fc4ba;--teal2:#21403d;--amber:#f0b45a;--rose:#ef7b8e;--line:#2f5a56;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif;padding:24px 16px 56px}
+main{max-width:980px;margin:0 auto}
+h1{font:700 clamp(26px,4vw,40px)/1.15 Georgia,"Times New Roman",serif;margin:0 0 6px}
+h2{font:700 22px Georgia,serif;margin:36px 0 12px}
+.sub{color:var(--muted);margin:0 0 20px}
+.sentence{background:var(--card);border-left:6px solid var(--teal);padding:16px 20px;border-radius:6px;font-size:17px}
+.sentence b{background:var(--teal2);padding:1px 7px;border-radius:4px;font-weight:600}
+.stage{background:var(--card);border-radius:12px;padding:22px 16px 18px;margin-top:20px;border:1px solid var(--line)}
+.qtitle{font-weight:700;color:var(--teal);margin:0 0 4px;text-align:center}
+.flow{display:grid;grid-template-columns:96px 1fr 96px;gap:8px;align-items:center}
+.side{text-align:center;font-weight:700;font-size:14px}
+.side small{display:block;font-weight:400;color:var(--muted)}
+.arrow{font-size:30px;line-height:1}
+.out{color:var(--rose)}.in{color:var(--teal)}
+.queue{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:3px solid var(--teal);border-radius:10px;overflow:hidden;min-height:96px;background:var(--bg)}
+.slot{border-right:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;min-height:96px;position:relative}
+.slot:last-child{border-right:0}
+.idx{position:absolute;top:3px;left:6px;font-size:11px;color:var(--muted)}
+.el{background:var(--teal);color:#fff;border-radius:8px;padding:8px 6px;text-align:center;width:88%;font-weight:600;font-size:14px;transition:transform .25s,box-shadow .25s}
+@media (prefers-color-scheme:dark){.el{color:#06201e}}
+.el span{display:block;font-weight:400;font-size:12px;opacity:.85}
+.el.peek{box-shadow:0 0 0 4px var(--amber);transform:scale(1.07)}
+.empty{color:var(--muted);font-size:12px}
+.marks{display:grid;grid-template-columns:96px 1fr 96px;gap:8px;margin-top:6px}
+.marks div{font-weight:700;font-size:13px}
+.front{color:var(--rose);text-align:center}.rear{color:var(--teal);text-align:center}
+.pointers{display:grid;grid-template-columns:repeat(5,1fr);margin-top:6px;text-align:center;font-size:13px;font-weight:700}
+.ptr{min-height:22px}
+.ptr.f{color:var(--rose)}.ptr.r{color:var(--teal)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;color:var(--muted)}
+.legend b{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+input{font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:170px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:2px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#06201e}}
+button.alt{background:transparent;color:var(--teal)}
+button.warn{background:var(--rose);border-color:var(--rose)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--teal2);font-weight:600;min-height:48px}
+.msg.err{background:var(--rose);color:#fff}
+@media (prefers-color-scheme:dark){.msg.err{color:#2a0a10}}
+.count{margin-left:auto;font-weight:600;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:8px;overflow:hidden;min-width:560px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--teal2);font-weight:700;width:30%}
+.note{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:14px 18px;color:var(--muted)}
+@media (max-width:560px){.flow,.marks{grid-template-columns:60px 1fr 60px}.el{font-size:12px}}
+@media print{body{background:#fff}button,.controls{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>First In, First Out: Queues in Real Life</h1>
+<p class="sub">Project 4 — Queue</p>
+
+<div class="sentence">My real-world system is <b>Clinic Patient Registration</b>. It uses a QUEUE to store <b>patient registration tickets</b>. The sample items are <b>Anna (#1), Ben (#2), Carla (#3), Dan (#4)</b>.</div>
+
+<div class="stage" aria-label="Queue visual">
+  <p class="qtitle">QUEUE — Clinic Registration Line (capacity 5)</p>
+  <div class="flow">
+    <div class="side out"><span class="arrow">←</span>DEQUEUE<small>leaves at Front</small></div>
+    <div class="queue" id="queue"></div>
+    <div class="side in"><span class="arrow">←</span>ENQUEUE<small>joins at Rear</small></div>
+  </div>
+  <div class="marks">
+    <div class="front">FRONT = first patient</div>
+    <div class="pointers" id="ptrs"></div>
+    <div class="rear">REAR = last patient</div>
+  </div>
+  <div class="legend">
+    <span><b>Queue</b>: the whole line</span>
+    <span><b>Element</b>: one patient ticket</span>
+    <span><b>Front</b>: next to be served</span>
+    <span><b>Rear</b>: newest arrival</span>
+  </div>
+  <div class="controls">
+    <input id="name" placeholder="Patient name" maxlength="12" aria-label="Patient name">
+    <button id="enq">Enqueue</button>
+    <button id="deq" class="warn">Dequeue</button>
+    <button id="pk" class="alt">Peek</button>
+    <button id="rs" class="alt">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="msg" id="msg" role="status">Try it: add a patient at the Rear, call the Front patient, or peek.</div>
+</div>
+
+<h2>Documentation</h2>
+<div class="scroll"><table>
+<tr><th>Real-world system</th><td>Clinic Patient Registration</td></tr>
+<tr><th>Sample items (at least four)</th><td>Anna (#1), Ben (#2), Carla (#3), Dan (#4)</td></tr>
+<tr><th>First AI prompt</th><td><i>Write your first prompt here.</i></td></tr>
+<tr><th>Follow-up prompts</th><td><i>Write your follow-up prompts here.</i></td></tr>
+</table></div>
+
+<h2>Explanation</h2>
+<div class="scroll"><table>
+<tr><th>What data is being stored?</th><td>Patient registration tickets (name and queue number), kept in the order patients arrive.</td></tr>
+<tr><th>Why is a queue appropriate?</th><td>Patients must be served in the order they arrived. The first patient to register is the first to see the nurse (FIFO), which keeps the line fair.</td></tr>
+<tr><th>How is an item added (enqueue)?</th><td>A new patient registers and their ticket is added at the Rear, behind everyone already waiting.</td></tr>
+<tr><th>How is an item removed (dequeue)?</th><td>The nurse calls the next patient, and the ticket at the Front is removed. Everyone else moves up one place.</td></tr>
+<tr><th>How is the front item viewed (peek)?</th><td>The receptionist looks at who is first in line without calling them. Nothing is removed.</td></tr>
+<tr><th>What happens when it is full or empty?</th><td>Full: the waiting area holds 5 patients, so a 6th ticket is refused (Overflow). Empty: with no patients waiting, there is nobody to call (Underflow).</td></tr>
+</table></div>
+
+<h2>Parts in my system</h2>
+<div class="scroll"><table>
+<tr><th>Queue</th><td>The line of patients waiting at the registration desk.</td></tr>
+<tr><th>Element</th><td>One patient ticket, such as “Anna (#1)”.</td></tr>
+<tr><th>Front</th><td>The patient at the head of the line, next to be called.</td></tr>
+<tr><th>Rear</th><td>The last patient in line, where new arrivals join.</td></tr>
+<tr><th>Enqueue</th><td>A new patient registers and joins at the Rear.</td></tr>
+<tr><th>Dequeue</th><td>The nurse calls the Front patient, who leaves the line.</td></tr>
+<tr><th>Overflow</th><td>The waiting area is full (5 of 5), so a new patient cannot join.</td></tr>
+<tr><th>Underflow</th><td>The line is empty, so there is no patient to call or peek at.</td></tr>
+</table></div>
+
+<h2>What I checked or corrected</h2>
+<div class="note">Write one or two sentences here.</div>
+</main>
+
+<script>
+(function(){
+  var CAP=5, q, n;
+  var $=function(i){return document.getElementById(i)};
+  function reset(){q=[["Anna",1],["Ben",2],["Carla",3],["Dan",4]];n=5;draw();say("Queue reset with 4 patients. Front = Anna, Rear = Dan.")}
+  function say(t,err){var m=$("msg");m.textContent=t;m.className="msg"+(err?" err":"")}
+  function draw(pk){
+    var h="",p="";
+    for(var i=0;i<CAP;i++){
+      var it=q[i];
+      h+='<div class="slot"><span class="idx">'+(i+1)+'</span>'+(it?'<div class="el'+(pk&&i==0?' peek':'')+'">'+esc(it[0])+'<span>#'+it[1]+'</span></div>':'<span class="empty">empty</span>')+'</div>';
+      var t="";
+      if(q.length){ if(i==0)t+="FRONT"; if(i==q.length-1)t+=(t?" / ":"")+"REAR"; }
+      p+='<div class="ptr '+(i==0?'f':'r')+'">'+(t?(i==0&&q.length>1?'▲ FRONT':i==q.length-1&&q.length>1?'▲ REAR':'▲ FRONT/REAR'):'')+'</div>';
+    }
+    $("queue").innerHTML=h;$("ptrs").innerHTML=p;
+    $("count").textContent=q.length+" of "+CAP+" used";
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function enq(){
+    var v=$("name").value.trim()||("Patient"+n);
+    if(q.length>=CAP){say("OVERFLOW: the queue is full ("+CAP+" of "+CAP+"). "+v+" cannot join until someone is dequeued.",1);return}
+    q.push([v,n++]);$("name").value="";draw();
+    say("ENQUEUE: "+v+" joined at the Rear. Rear is now "+v+".");
+  }
+  function deq(){
+    if(!q.length){say("UNDERFLOW: the queue is empty. There is no patient to dequeue.",1);return}
+    var x=q.shift();draw();
+    say("DEQUEUE: "+x[0]+" (#"+x[1]+") was called from the Front."+(q.length?" New Front is "+q[0][0]+".":" The queue is now empty."));
+  }
+  function peek(){
+    if(!q.length){say("UNDERFLOW: the queue is empty. Nothing to peek at.",1);return}
+    draw(true);say("PEEK: the Front patient is "+q[0][0]+" (#"+q[0][1]+"). Nothing was removed.");
+    setTimeout(function(){draw()},1800);
+  }
+  $("enq").onclick=enq;$("deq").onclick=deq;$("pk").onclick=peek;$("rs").onclick=reset;
+  $("name").addEventListener("keydown",function(e){if(e.key==="Enter")enq()});
+  reset();
+})();
+</script>
+</body>
+</html>
+</template>
+
+<script>
+(function(){
+  var ids=['p1','p2','p3','p4'], frames={};
+  function mk(id){
+    var f=document.createElement('iframe');
+    f.title='Project '+id.slice(1);
+    f.srcdoc='<!DOCTYPE html>'+document.getElementById('t'+id.slice(1)).innerHTML;
+    f.onload=function(){fit(f);try{var d=f.contentDocument;if(window.ResizeObserver)new ResizeObserver(function(){fit(f)}).observe(d.documentElement);}catch(e){}};
+    document.getElementById('stage').appendChild(f);
+    frames[id]=f;return f;
+  }
+  function fit(f){try{var d=f.contentDocument;f.style.height=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight)+'px'}catch(e){}}
+  function route(){
+    var h=(location.hash||'#p1').slice(1); if(ids.indexOf(h)<0)h='p1';
+    ids.forEach(function(id){if(frames[id])frames[id].classList.toggle('on',id===h)});
+    if(!frames[h])mk(h).classList.add('on');
+    document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h)});
+    window.scrollTo(0,0);
+    setTimeout(function(){fit(frames[h])},50);
+  }
+  addEventListener('hashchange',route);
+  addEventListener('resize',function(){ids.forEach(function(id){if(frames[id])fit(frames[id])})});
+  route();
+})();
+</script>
+</body>
+</html>
